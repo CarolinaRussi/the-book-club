@@ -3,7 +3,7 @@ steps:
     args:
       - build
       - -f
-      - backend-drizzle/Dockerfile
+      - Dockerfile
       - -t
       - southamerica-east1-docker.pkg.dev/the-book-club-integracoes/entrelivros/api
       - .

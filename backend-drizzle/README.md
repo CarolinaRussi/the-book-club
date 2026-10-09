@@ -45,7 +45,7 @@ API em **Node**, **Express** e **Drizzle ORM** com PostgreSQL.
    Postgres já no Neon. Imagem Docker a partir da **raiz** do monorepo:
 
    ```bash
-   docker build -f backend-drizzle/Dockerfile -t entrelivros-api .
+   docker build -t entrelivros-api .
    ```
 
    Detalhes de `gcloud`, env/secrets, OAuth redirects e crons: secção **Deploy (Google Cloud Run)** em `BACKEND-GUIDE.md`.

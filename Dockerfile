@@ -1,5 +1,5 @@
 # Build a partir da raiz do monorepo:
-#   docker build -f backend-drizzle/Dockerfile -t entrelivros-api .
+#   docker build -t entrelivros-api .
 
 FROM node:20-bookworm-slim AS base
 RUN corepack enable && corepack prepare pnpm@10.19.0 --activate
