@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { ArrowLeft, CalendarX2 } from "lucide-react";
 import BrandLoadingScreen from "@/components/BrandLoadingScreen";
+import { Button } from "@/components/ui/button";
 import ReadingDrawEliminationBeat, {
   READING_DRAW_ELIMINATION_DURATION_MS,
 } from "@/components/pages/reading-draw/ReadingDrawEliminationBeat";
@@ -22,7 +24,9 @@ import {
   READING_DRAW_MODE_LAST_STANDING,
   READING_DRAW_MODE_VOTE,
   READING_DRAW_STATUS_AWAITING_BOOK,
+  READING_DRAW_STATUS_CANCELLED,
   READING_DRAW_STATUS_COMPLETED,
+  READING_DRAW_STATUS_EXPIRED,
   READING_DRAW_STATUS_NOMINATING,
   readingDrawModeLabels,
   readingDrawStatusLabels,
@@ -201,6 +205,8 @@ export default function ReadingDrawRoom() {
   const isAwaitingBook =
     readingDraw.status === READING_DRAW_STATUS_AWAITING_BOOK;
   const isCompleted = readingDraw.status === READING_DRAW_STATUS_COMPLETED;
+  const isCancelled = readingDraw.status === READING_DRAW_STATUS_CANCELLED;
+  const isExpired = readingDraw.status === READING_DRAW_STATUS_EXPIRED;
   const isLastStanding =
     readingDraw.mode === READING_DRAW_MODE_LAST_STANDING;
   const isVote = readingDraw.mode === READING_DRAW_MODE_VOTE;
@@ -251,6 +257,17 @@ export default function ReadingDrawRoom() {
 
   return (
     <div className="mx-auto mt-8 w-full max-w-2xl space-y-6 px-4 pb-16">
+      {/* Link fixo para a Biblioteca (onde o sorteio é criado). Não usamos
+          navigate(-1) porque a sala costuma ser aberta por link compartilhado,
+          sem histórico anterior no app. */}
+      <Link
+        to="/library"
+        className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Voltar para a Biblioteca
+      </Link>
+
       <div className="space-y-2">
         <p className="text-sm text-warm-brown">
           {readingDraw.club?.name ?? "Clube"}
@@ -271,6 +288,28 @@ export default function ReadingDrawRoom() {
               : "espectador"}
         </p>
       </div>
+
+      {isCancelled || isExpired ? (
+        // Estado final: deixa claro o que aconteceu e oferece o próximo passo.
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-secondary/40 bg-background px-4 py-8 text-center">
+          <CalendarX2 className="size-10 text-muted-foreground" aria-hidden />
+          <div className="space-y-1">
+            <p className="text-lg font-semibold text-primary">
+              {isCancelled
+                ? "Este sorteio foi cancelado"
+                : "Este sorteio expirou"}
+            </p>
+            <p className="text-sm text-warm-brown">
+              {isCancelled
+                ? "Nenhum livro foi escolhido. Você pode começar um novo sorteio pela Biblioteca."
+                : "O prazo acabou antes de o livro ser escolhido. Você pode começar um novo sorteio pela Biblioteca."}
+            </p>
+          </div>
+          <Button asChild className="mt-2">
+            <Link to="/library">Ir para a Biblioteca</Link>
+          </Button>
+        </div>
+      ) : null}
 
       {!showSpectacle ? (
         <div className="space-y-2 rounded-lg border border-secondary/40 bg-background p-4 text-sm">
