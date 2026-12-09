@@ -288,7 +288,7 @@ export default function CreateBookDialog({
               <div className="grid grid-cols-1 gap-6 2xl:grid-cols-3">
                 <div className="flex flex-col items-center gap-2 md:col-span-1">
                   {isLocalSelection ? (
-                    <div className="relative flex max-h-48 min-h-40 w-full max-w-50 flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-muted bg-muted/80 sm:h-64 sm:max-h-none sm:w-50">
+                    <div className="relative flex aspect-2/3 w-32 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-muted bg-muted/80 sm:aspect-auto sm:h-64 sm:w-50">
                       {previewUrl ? (
                         <img
                           src={previewUrl}
@@ -306,7 +306,9 @@ export default function CreateBookDialog({
                   ) : (
                     <label
                       htmlFor="cover-upload"
-                      className="relative flex max-h-48 min-h-40 w-full max-w-50 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted hover:bg-muted/80 sm:h-64 sm:max-h-none sm:w-50"
+                      // Mobile: miniatura com proporção fixa de capa (2:3) e overflow-hidden,
+                      // para a imagem não vazar por cima dos campos abaixo.
+                      className="relative flex aspect-2/3 w-32 shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed bg-muted hover:bg-muted/80 sm:aspect-auto sm:h-64 sm:w-50"
                     >
                       {previewUrl ? (
                         <img
@@ -316,8 +318,8 @@ export default function CreateBookDialog({
                           className="h-full w-full rounded-lg object-cover"
                         />
                       ) : (
-                        <div className="flex flex-col items-center justify-center px-2 pt-5 pb-6 text-center">
-                          <Upload className="mb-4 size-8 text-muted-foreground" />
+                        <div className="flex flex-col items-center justify-center px-2 py-3 text-center sm:pt-5 sm:pb-6">
+                          <Upload className="mb-2 size-6 text-muted-foreground sm:mb-4 sm:size-8" />
                           <p className="mb-2 text-sm text-muted-foreground">
                             <span className="font-semibold">
                               Clique para enviar a capa
