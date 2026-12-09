@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { LuCalendarDays } from "react-icons/lu";
 import { Trash2 } from "lucide-react";
 import { Rating } from "react-simple-star-rating";
@@ -38,19 +39,12 @@ export function LibraryBookCard({
   const { average: averageRating, count: reviewsCount } =
     finishedReviewsAverage(book.reviews || []);
 
-  const deleteDialog = canDelete ? (
+  // Mesmo diálogo de confirmação para o botão do overlay (desktop)
+  // e para o ícone de lixeira (mobile); só o trigger muda.
+  const renderDeleteDialog = (trigger: ReactNode) => (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          type="button"
-          variant="destructive"
-          className="pointer-events-auto w-full max-w-45"
-          disabled={isDeleting}
-        >
-          {isDeleting ? "Excluindo..." : "Excluir"}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      <AlertDialogContent onClick={(event) => event.stopPropagation()}>
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir livro?</AlertDialogTitle>
           <AlertDialogDescription>
@@ -71,7 +65,7 @@ export function LibraryBookCard({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  ) : null;
+  );
 
   const handleCardClick = () => {
     if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
@@ -84,44 +78,6 @@ export function LibraryBookCard({
       className="group relative isolate flex w-full cursor-pointer flex-row items-stretch gap-0 overflow-hidden rounded-xl border bg-card py-0 transition-all hover:shadow-(--shadow-medium) md:flex-col md:overflow-visible"
       onClick={handleCardClick}
     >
-      {canDelete ? (
-        <div className="absolute top-1 left-2 z-40 md:hidden">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <button
-                type="button"
-                className="text-destructive transition-colors hover:text-destructive/80"
-                disabled={isDeleting}
-                title="Excluir livro"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <Trash2 className="size-5" />
-              </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Excluir livro?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Tem certeza que deseja excluir{" "}
-                  <span className="font-semibold">{book.title}</span> da
-                  biblioteca do clube?
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={onDelete}
-                  disabled={isDeleting}
-                  className="bg-destructive hover:bg-destructive/90 focus-visible:ring-destructive"
-                >
-                  Excluir livro
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      ) : null}
-
       <div className="pointer-events-none invisible absolute inset-0 z-30 hidden flex-col items-center justify-center gap-3 rounded-xl bg-black/65 px-4 opacity-0 transition-opacity md:flex md:group-hover:visible md:group-hover:opacity-100 md:group-focus-within:visible md:group-focus-within:opacity-100">
         <Button
           type="button"
@@ -130,7 +86,18 @@ export function LibraryBookCard({
         >
           Ver detalhes
         </Button>
-        {deleteDialog}
+        {canDelete
+          ? renderDeleteDialog(
+              <Button
+                type="button"
+                variant="destructive"
+                className="pointer-events-auto w-full max-w-45"
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Excluindo..." : "Excluir"}
+              </Button>,
+            )
+          : null}
       </div>
 
       <div className="relative w-22 shrink-0 self-stretch overflow-hidden bg-muted sm:w-28 md:aspect-2/3 md:w-full md:shrink md:rounded-t-xl">
@@ -151,6 +118,23 @@ export function LibraryBookCard({
             <Badge className="mt-0.5 hidden shrink-0 md:inline-flex">
               {getBookStatusBadgeLabel(book.status, book.suggestedBy)}
             </Badge>
+            {canDelete
+              ? renderDeleteDialog(
+                  // Mobile: fora da capa (não some em capas escuras/vermelhas),
+                  // cinza por padrão para não chamar atenção numa ação destrutiva.
+                  // Área de toque de 40px com margem negativa para não deslocar o título.
+                  <button
+                    type="button"
+                    aria-label={`Excluir ${book.title}`}
+                    title="Excluir livro"
+                    disabled={isDeleting}
+                    onClick={(event) => event.stopPropagation()}
+                    className="-mt-2 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors active:bg-destructive/10 active:text-destructive disabled:opacity-50 md:hidden"
+                  >
+                    <Trash2 className="size-4.5" />
+                  </button>,
+                )
+              : null}
           </div>
           <p className="mb-2 line-clamp-2 text-sm text-muted-foreground md:mb-3">
             {book.author}
