@@ -18,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useOptionalResponsiveDialog } from "@/components/ui/responsive-dialog";
 import type { IBook, IOpenLibraryBook } from "@/types/IBooks";
 
 export type SearchResultBook = {
@@ -101,6 +102,87 @@ export function BookSearchCombobox({
       ? "Erro ao buscar."
       : "Nenhum livro encontrado.";
 
+  const responsiveDialog = useOptionalResponsiveDialog();
+  // Dentro do Drawer (vaul) no mobile, o Popover é portado para fora do drawer,
+  // que fica inerte: no iOS o input não recebe foco e o teclado não abre.
+  // Mesmo padrão do CitySelect: campo de busca sempre visível, lista inline.
+  const useInlineList =
+    responsiveDialog != null && !responsiveDialog.isDesktop;
+
+  const resultsList = (
+    <>
+      <CommandEmpty>
+        {isSearching ? (
+          <span className="flex items-center justify-center gap-2">
+            <LoaderCircle className="size-4 animate-spin" />
+            Buscando livros...
+          </span>
+        ) : (
+          emptySearchMessage
+        )}
+      </CommandEmpty>
+
+      {searchResults.length > 0 ? (
+        <CommandGroup>
+          {searchResults.map((book) => (
+            <CommandItem
+              key={`${book.source}-${book.id}`}
+              value={`${book.title}-${book.id}`.toLowerCase()}
+              onSelect={() => onSelect(book)}
+              className="flex items-center gap-3"
+            >
+              {book.cover ? (
+                <img
+                  src={book.cover}
+                  alt="capa"
+                  referrerPolicy="no-referrer"
+                  className="h-12 w-9 rounded-sm object-cover"
+                />
+              ) : (
+                <div className="flex h-12 w-9 items-center justify-center rounded-sm bg-secondary">
+                  <BookOpen className="h-4 w-4 text-muted-foreground" />
+                </div>
+              )}
+              <div className="flex flex-col overflow-hidden">
+                <span className="truncate font-medium">{book.title}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {book.author.join(", ")} ({book.source})
+                </span>
+              </div>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      ) : null}
+    </>
+  );
+
+  if (useInlineList) {
+    // Esconde a lista logo após escolher um livro (input = título escolhido).
+    const showList =
+      hasSearchQuery &&
+      !(selectedBook && inputValue === selectedBook.title);
+
+    return (
+      <Command
+        shouldFilter={false}
+        className="h-auto rounded-md border border-input"
+      >
+        <CommandInput
+          placeholder="Ex.: O Nome do Vento"
+          value={inputValue}
+          onValueChange={onInputValueChange}
+          // text-base (16px) evita o zoom automático do iOS ao focar
+          className="text-base"
+        />
+        {showList ? (
+          <CommandList className="max-h-[min(300px,40svh)] overflow-x-hidden overflow-y-auto">
+            {resultsList}
+          </CommandList>
+        ) : null}
+      </Command>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -134,48 +216,7 @@ export function BookSearchCombobox({
             className="max-h-[min(300px,45svh)] min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
             onWheel={(event) => event.stopPropagation()}
           >
-            <CommandEmpty>
-              {isSearching ? (
-                <span className="flex items-center justify-center gap-2">
-                  <LoaderCircle className="size-4 animate-spin" />
-                  Buscando livros...
-                </span>
-              ) : (
-                emptySearchMessage
-              )}
-            </CommandEmpty>
-
-            {searchResults.length > 0 ? (
-              <CommandGroup>
-                {searchResults.map((book) => (
-                  <CommandItem
-                    key={`${book.source}-${book.id}`}
-                    value={`${book.title}-${book.id}`.toLowerCase()}
-                    onSelect={() => onSelect(book)}
-                    className="flex items-center gap-3"
-                  >
-                    {book.cover ? (
-                      <img
-                        src={book.cover}
-                        alt="capa"
-                        referrerPolicy="no-referrer"
-                        className="h-12 w-9 rounded-sm object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-9 items-center justify-center rounded-sm bg-secondary">
-                        <BookOpen className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    )}
-                    <div className="flex flex-col overflow-hidden">
-                      <span className="truncate font-medium">{book.title}</span>
-                      <span className="truncate text-xs text-muted-foreground">
-                        {book.author.join(", ")} ({book.source})
-                      </span>
-                    </div>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ) : null}
+            {resultsList}
           </CommandList>
         </Command>
       </PopoverContent>
